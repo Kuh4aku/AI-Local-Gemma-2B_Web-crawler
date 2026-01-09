@@ -21,7 +21,7 @@ splitter = RecursiveCharacterTextSplitter(
 chunks = splitter.split_documents([doc])
 
 embedding = SentenceTransformerEmbeddings(
-    model_name="all-MiniLM-L6-v2"
+    model_name="all-miniLM-L6-v2"
 )
 
 db = Chroma.from_documents(

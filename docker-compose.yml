@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  rag-app:
+    build: .
+    container_name: gemma-rag-app
+    ports:
+      - "8001:8001"
+    volumes:
+      - .:/app
+      - ./db:/app/db
+    depends_on:
+      - pipelines
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - PIPELINES_API_URL=http://pipelines:9099
+    command: uvicorn app:app --host 0.0.0.0 --port 8001 --reload
+    networks:
+      - rag-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: gemma-open-webui
+    ports:
+      - "3000:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OPENAI_API_KEY=0p3n-w3bu1
+      - WEBUI_SECRET_KEY=0p3n-w3bu1-s3cr3t
+    volumes:
+      - open-webui-data:/app/backend/data
+    networks:
+      - rag-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pipelines:
+    image: ghcr.io/open-webui/pipelines:main
+    container_name: gemma-pipelines
+    ports:
+      - "9099:9099"
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - PIPELINES_API_KEY=0p3n-w3bu1
+    volumes:
+      - ./db:/app/db
+      - ./pipelines:/app/pipelines
+    networks:
+      - rag-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  open-webui-data:
+
+networks:
+  rag-network:
+    driver: bridge

@@ -43,7 +43,7 @@ jika benar-benar tidak ada, jawab: "saya tidak menemukan informasi tersebut."
 konteks:
 {context}
 
-Pertanyaan: {query}
+Pertanyaan:
 {query}
 
 Jawaban:
@@ -53,7 +53,7 @@ Jawaban:
     response = requests.post(
         OLLAMA_URL,
         json={
-            "model": "gemma:2b",
+            "model": "gemma:2b-instruct",
             "prompt": prompt,
             "temperature": 0.2,
             "stream": False
@@ -66,7 +66,7 @@ Jawaban:
     answer = ""
     if "response" in data and data["response"]:
         answer = data["response"]
-    elif"message" in data and "content" in data["message"]:
+    elif "message" in data and "content" in data["message"]:
         answer = data["message"]["content"]
     else:
         answer = str(data)
